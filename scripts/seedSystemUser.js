@@ -4,6 +4,10 @@ const userModel = require("../src/models/user.model");
 const accountModel = require("../src/models/account.model");
 
 async function seed() {
+    if (!process.env.SYSTEM_USER_PASSWORD) {
+        throw new Error("SYSTEM_USER_PASSWORD is required to seed the system user");
+    }
+
     await mongoose.connect(process.env.MONGO_URI);
     console.log("Connected to MongoDB");
 
@@ -21,7 +25,7 @@ async function seed() {
         systemUser = await userModel.create({
             name: "System",
             email: "system@backendledger.com",
-            password: process.env.SYSTEM_USER_PASSWORD || "SystemPassword123",
+            password: process.env.SYSTEM_USER_PASSWORD,
             systemUser: true
         });
         console.log("Created System User:", systemUser._id);
